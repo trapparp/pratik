@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pitch Academy – Free Soccer Coaching</title>
+<meta name="claude:search" content="Pitch Academy is a free soccer coaching website. Visitors create an account, log in, and work through beginner lessons on passing, ball control, dribbling, shooting, defending and positioning, tracking their progress. It looks like a clean green-and-white learning site.">
+<style>
+:root{--bg:#f6f8f5;--card:#fff;--text:#14201a;--muted:#5b6b62;--green:#1f8a4c;--green2:#e3f4ea;--line:#dbe4de;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1713;--card:#17231c;--text:#e8f1ec;--muted:#9bb0a4;--green:#3fc07a;--green2:#1b3326;--line:#27382e;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f1713;--card:#17231c;--text:#e8f1ec;--muted:#9bb0a4;--green:#3fc07a;--green2:#1b3326;--line:#27382e;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+.wrap{max-width:720px;margin:0 auto;padding:16px}
+header{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0 16px}
+.logo{font-weight:800;font-size:1.15rem}
+button{font:inherit;cursor:pointer;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--text);padding:9px 14px}
+button.p{background:var(--green);border-color:var(--green);color:#fff;font-weight:600}
+.hero{background:var(--green2);border-radius:16px;padding:24px 20px;margin-bottom:16px}
+.hero h1{margin:0 0 8px;font-size:1.6rem;line-height:1.2}
+.hero p{margin:0 0 16px;color:var(--muted)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:12px}
+.card h3{margin:0 0 4px;font-size:1.05rem}
+.tag{display:inline-block;font-size:.75rem;background:var(--green2);color:var(--green);border-radius:99px;padding:2px 9px;margin-bottom:6px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.muted{color:var(--muted);font-size:.9rem}
+.bar{height:8px;background:var(--line);border-radius:9px;overflow:hidden;margin:8px 0 16px}
+.bar i{display:block;height:100%;background:var(--green);width:0;transition:width .3s}
+.lock{opacity:.6}
+.drill{background:var(--green2);border-radius:10px;padding:10px 12px;margin:10px 0}
+dialog{border:1px solid var(--line);border-radius:16px;background:var(--card);color:var(--text);padding:20px;width:min(92vw,380px)}
+dialog::backdrop{background:rgba(0,0,0,.5)}
+input{width:100%;font:inherit;padding:10px;margin:6px 0 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--text)}
+.err{color:#c0392b;min-height:1.3em;font-size:.9rem;margin:0 0 8px}
+.link{background:none;border:0;color:var(--green);padding:0;text-decoration:underline}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><div class="logo">⚽ Pitch Academy</div><div id="nav"></div></div>
+<div id="app"></div>
+<p class="muted" style="text-align:center;margin-top:24px">Free for everyone. Create an account to unlock every lesson and save your progress.</p>
+</div>
+
+<dialog id="dlg">
+<h2 id="dt" style="margin-top:0"></h2>
+<label>Email<input id="em" type="email" autocomplete="email"></label>
+<label>Password<input id="pw" type="password" autocomplete="current-password"></label>
+<div class="err" id="er"></div>
+<div class="row"><button id="cancel">Cancel</button><button class="p" id="go"></button></div>
+<p class="muted" style="margin-bottom:0"><button class="link" id="sw"></button></p>
+</dialog>
+
+<script>
+const LESSONS=[
+{t:"Passing basics",lv:"Beginner",b:"Use the inside of your foot. Plant your standing foot beside the ball, point your toes up, lock your ankle, and follow through toward your target. Look at the ball as you strike it, then up at your partner.",d:"Pass back and forth with a partner 5 m apart: 20 passes each foot without a miss."},
+{t:"First touch and control",lv:"Beginner",b:"Cushion the ball by pulling the receiving surface back at contact. Get your body in line with the ball early, and take your first touch away from pressure.",d:"Toss the ball up, let it bounce once, and trap it dead under your foot. Repeat 15 times, alternating feet."},
+{t:"Dribbling with both feet",lv:"Beginner",b:"Keep the ball close, use small touches, and keep your head up. Use the inside and outside of both feet and change pace to beat a defender.",d:"Weave through 6 cones set 1 m apart. Time yourself and try to beat your best."},
+{t:"Shooting technique",lv:"Intermediate",b:"Plant your standing foot beside the ball, lock your ankle, and strike through the middle of the ball with your laces. Keep your knee over the ball to stay low, and aim for the corners.",d:"Take 10 shots from the edge of the box aiming at each far corner. Count how many hit your target."},
+{t:"1v1 defending",lv:"Intermediate",b:"Stay on your toes and side-on, and force the attacker toward the sideline. Don’t dive in. Wait for a heavy touch, then tackle.",d:"Play 1v1 in a 10 m channel. Defend for 10 rounds and count how many times you win the ball."},
+{t:"Movement and positioning",lv:"Intermediate",b:"Scan before you receive the ball. Move into open space, show for the pass, and stay at an angle so your teammate always has a passing lane.",d:"In a 3v1 rondo, focus on creating a clear passing angle for the player on the ball."}
+];
+let user=null,store={};
+function load(){try{store=JSON.parse(localStorage.getItem("pa")||"{}")}catch(e){store={}}store.users=store.users||{};try{user=sessionStorage.getItem("pau")||null}catch(e){}}
+function save(){try{localStorage.setItem("pa",JSON.stringify(store))}catch(e){}}
+async function hash(s){try{const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(s));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}catch(e){return btoa(s)}}
+const $=id=>document.getElementById(id);
+function el(h){const d=document.createElement("div");d.innerHTML=h;return d.firstElementChild}
+function render(){
+ const nav=$("nav"),app=$("app");nav.textContent="";app.textContent="";
+ if(user){
+  const done=store.users[user].done||[];
+  nav.append(el(`<span class="muted">${user.replace(/[<>&"]/g,"")} </span>`));
+  const lo=el('<button>Log out</button>');lo.onclick=()=>{user=null;try{sessionStorage.removeItem("pau")}catch(e){}render()};nav.append(lo);
+  app.append(el(`<div><h2 style="margin:0">Your lessons</h2><div class="muted">${done.length} of ${LESSONS.length} complete</div><div class="bar"><i style="width:${done.length/LESSONS.length*100}%"></i></div></div>`));
+  LESSONS.forEach((l,i)=>{
+   const ok=done.includes(i);
+   const c=el(`<div class="card"><span class="tag">${l.lv}</span><h3>${i+1}. ${l.t}</h3><p style="margin:6px 0">${l.b}</p><div class="drill"><b>Drill:</b> ${l.d}</div></div>`);
+   const b=el(`<button class="${ok?"":"p"}">${ok?"✓ Completed (undo)":"Mark complete"}</button>`);
+   b.onclick=()=>{const u=store.users[user];u.done=ok?u.done.filter(x=>x!==i):[...u.done,i];save();render()};
+   c.append(b);app.append(c);
+  });
+ }else{
+  const lo=el('<button>Log in</button>');lo.onclick=()=>open("in");
+  const su=el('<button class="p">Sign up free</button>');su.onclick=()=>open("up");
+  nav.append(lo," ",su);
+  const h=el('<div class="hero"><h1>Learn soccer for free.</h1><p>Step-by-step lessons and drills for new and improving players. Create a free account to unlock them all and track your progress.</p></div>');
+  const hb=el('<button class="p">Create free account</button>');hb.onclick=()=>open("up");h.append(hb);app.append(h);
+  LESSONS.forEach((l,i)=>app.append(el(`<div class="card lock"><div class="row"><div><span class="tag">${l.lv}</span><h3>${i+1}. ${l.t}</h3></div><span>🔒</span></div></div>`)));
+ }
+}
+let mode="in";
+function open(m){mode=m;$("dt").textContent=m==="up"?"Create your free account":"Welcome back";$("go").textContent=m==="up"?"Sign up":"Log in";$("sw").textContent=m==="up"?"Already have an account? Log in":"New here? Sign up";$("er").textContent="";$("pw").autocomplete=m==="up"?"new-password":"current-password";$("dlg").showModal()}
+$("sw").onclick=()=>open(mode==="up"?"in":"up");
+$("cancel").onclick=()=>$("dlg").close();
+$("go").onclick=async()=>{
+ const e=$("em").value.trim().toLowerCase(),p=$("pw").value;
+ if(!/^\S+@\S+\.\S+$/.test(e))return $("er").textContent="Enter a valid email.";
+ if(p.length<6)return $("er").textContent="Password must be at least 6 characters.";
+ const h=await hash(p);
+ if(mode==="up"){
+  if(store.users[e])return $("er").textContent="That email already has an account. Log in instead.";
+  store.users[e]={h,done:[]};save();
+ }else if(!store.users[e]||store.users[e].h!==h)return $("er").textContent="Incorrect email or password.";
+ user=e;try{sessionStorage.setItem("pau",e)}catch(x){}
+ $("em").value=$("pw").value="";$("dlg").close();render();
+};
+load();render();
+</script>
+</body>
+</html>
